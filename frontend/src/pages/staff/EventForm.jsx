@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api.js'
+import { useToast } from '../../ui.jsx'
 
 const emptyEvent = {
   title: '',
@@ -16,6 +17,7 @@ const emptyEvent = {
 export default function EventForm() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const toast = useToast()
   const [form, setForm] = useState(emptyEvent)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
@@ -53,6 +55,7 @@ export default function EventForm() {
       const saved = id
         ? await api.put(`/api/staff/events/${id}`, body)
         : await api.post('/api/staff/events', body)
+      toast(id ? 'Event updated.' : 'Event created.')
       navigate(`/staff/events/${saved.id}`)
     } catch (err) {
       setErrors(err.fieldErrors || {})

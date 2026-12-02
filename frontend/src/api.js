@@ -69,3 +69,17 @@ export async function downloadCsv(eventId) {
   link.click()
   URL.revokeObjectURL(url)
 }
+
+export function cachedEvents() {
+  try {
+    return JSON.parse(localStorage.getItem('events')) || null
+  } catch {
+    return null
+  }
+}
+
+export async function loadEvents() {
+  const events = await api.get('/api/events')
+  localStorage.setItem('events', JSON.stringify(events))
+  return events
+}

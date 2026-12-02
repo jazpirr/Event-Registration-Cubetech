@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { api } from '../api.js'
-import { DateBlock, Spots } from '../ui.jsx'
+import { cachedEvents, loadEvents } from '../api.js'
+import { EventCard, EventListSkeleton } from '../ui.jsx'
 
 export default function EventList() {
-  const [events, setEvents] = useState(null)
+  const [events, setEvents] = useState(cachedEvents)
   const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
-    api.get('/api/events').then(setEvents).catch((e) => setError(e.message))
+    loadEvents().then(setEvents).catch((e) => setError(e.message))
   }, [])
 
-  if (error) return <div className="alert">{error}</div>
-  if (!events) return <p className="muted">Loading events...</p>
+  const term = search.trim().toLowerCase()
+  const shown = (events || []).filter((e) =>
+    !term || e.title.toLowerCase().includes(term) || e.venue.toLowerCase().includes(term)
+  )
 
   return (
     <>
@@ -21,24 +23,19 @@ export default function EventList() {
           <h1>Upcoming events</h1>
           <p className="subtitle">Free tech events in Cebu. Register and get your QR ticket.</p>
         </div>
+        <input className="search" placeholder="Search events or venues" value={search}
+          onChange={(e) => setSearch(e.target.value)} />
       </div>
 
-      {events.length === 0 && <div className="card empty">No upcoming events right now.</div>}
+      {error && !events && <div className="alert">{error}</div>}
+      {!events && !error && <EventListSkeleton />}
+      {events && shown.length === 0 && (
+        <div className="card empty">{term ? 'No events match your search.' : 'No upcoming events right now.'}</div>
+      )}
 
-      {events.map((event) => (
-        <Link key={event.id} to={`/events/${event.id}`} className="card event-card">
-          <DateBlock iso={event.startsAt} />
-          <div className="event-info">
-            <div className="row spread">
-              <h2>{event.title}</h2>
-              {event.full && <span className="badge red">Full</span>}
-            </div>
-            <div className="event-meta">{event.dateLabel} · {event.timeLabel}</div>
-            <div className="event-meta">{event.venue}</div>
-            <Spots event={event} />
-          </div>
-        </Link>
-      ))}
+      <div className="event-list">
+        {shown.map((event) => <EventCard key={event.id} event={event} />)}
+      </div>
     </>
   )
 }

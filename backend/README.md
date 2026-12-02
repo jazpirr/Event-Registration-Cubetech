@@ -1,14 +1,23 @@
 # Backend — Spring Boot 4 (Java 21+)
 
-## Run locally
+## Run
+1. Copy `.env.example` to `.env` in the project root and fill in the Supabase values
+   (Supabase → Connect → **Session pooler**; the direct connection is IPv6-only).
+2. Start the backend:
 ```bash
 cd backend
 ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 ```
-- Runs on http://localhost:8080 using an H2 file database in `./data` (nothing to install).
-- Tables are created by Flyway (`src/main/resources/db/migration`).
-- Demo data is loaded on first start by `DataSeeder`. Delete `./data` to reset.
+- Runs on http://localhost:8080 against Supabase PostgreSQL.
+- Tables are created by Flyway (`src/main/resources/db/migration`). On PostgreSQL, row level
+  security is also turned on so Supabase's public Data API cannot read the tables.
+- Demo data is loaded on first start by `DataSeeder` when the events table is empty.
 - **Staff login:** `staff` / `Staff@2026`
+
+Offline alternative (H2 file database in `./data`, no Supabase):
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
 
 ## Seed data
 | Event | Notes |

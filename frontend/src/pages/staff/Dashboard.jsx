@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api.js'
+import { StatusBadge } from '../../ui.jsx'
 
 export default function Dashboard() {
   const [events, setEvents] = useState(null)
@@ -11,13 +12,19 @@ export default function Dashboard() {
   }, [])
 
   if (error) return <div className="alert">{error}</div>
-  if (!events) return <p>Loading...</p>
+  if (!events) return <p className="muted">Loading...</p>
 
   return (
     <>
-      <div className="row spread">
-        <h1>Dashboard</h1>
-        <Link to="/staff/events/new" className="button">New event</Link>
+      <div className="page-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p className="subtitle">Upcoming events and their numbers.</p>
+        </div>
+        <div className="row">
+          <Link to="/staff/check-in" className="button secondary">Open check-in</Link>
+          <Link to="/staff/events/new" className="button">+ New event</Link>
+        </div>
       </div>
 
       <div className="table-wrap">
@@ -36,13 +43,16 @@ export default function Dashboard() {
             </tr>
           </thead>
           <tbody>
+            {events.length === 0 && (
+              <tr><td colSpan={9} className="muted">No upcoming events.</td></tr>
+            )}
             {events.map((e) => (
               <tr key={e.id}>
-                <td><Link to={`/staff/events/${e.id}`}>{e.title}</Link></td>
-                <td>{e.dateLabel}<br /><span className="muted">{e.timeLabel}</span></td>
-                <td><span className="badge">{e.status}</span></td>
+                <td><Link to={`/staff/events/${e.id}`}><strong>{e.title}</strong></Link></td>
+                <td>{e.dateLabel}<div className="muted">{e.timeLabel}</div></td>
+                <td><StatusBadge status={e.status} /></td>
                 <td>{e.capacity}</td>
-                <td>{e.confirmed + e.checkedIn}</td>
+                <td>{e.registered}</td>
                 <td>{e.checkedIn}</td>
                 <td>{e.waitlisted}</td>
                 <td>{e.cancelled}</td>
@@ -52,7 +62,9 @@ export default function Dashboard() {
           </tbody>
         </table>
       </div>
-      <p className="muted">Confirmed includes checked-in attendees. No-shows appear once the event starts.</p>
+      <p className="muted" style={{ fontSize: '0.85rem' }}>
+        Confirmed includes checked-in attendees. No-shows appear once the event starts.
+      </p>
     </>
   )
 }

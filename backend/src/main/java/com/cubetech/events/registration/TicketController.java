@@ -1,6 +1,10 @@
 package com.cubetech.events.registration;
 
+import java.util.Map;
+
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,5 +35,17 @@ public class TicketController {
     @PostMapping("/api/tickets/cancel")
     public TicketView cancel(@Valid @RequestBody TicketLookupRequest request) {
         return service.cancelOwn(request);
+    }
+
+    public record EmailTicketsRequest(
+            @NotBlank(message = "Email is required.")
+            @Pattern(regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$", message = "Enter a valid email address.")
+            String email) {
+    }
+
+    @PostMapping("/api/tickets/email")
+    public Map<String, String> emailTickets(@Valid @RequestBody EmailTicketsRequest request) {
+        service.emailMyTickets(request.email());
+        return Map.of("message", "If that email has tickets for upcoming events, we sent them to your inbox.");
     }
 }

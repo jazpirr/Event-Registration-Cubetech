@@ -1,5 +1,6 @@
 package com.cubetech.events.registration;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -36,6 +37,14 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
 
     @Query("select r from Registration r join fetch r.event where r.ticketCode = :code")
     Optional<Registration> findByTicketCode(String code);
+
+    @Query("""
+            select r from Registration r join fetch r.event e
+            where lower(r.email) = :email and e.endsAt > :now
+              and r.status <> com.cubetech.events.registration.RegistrationStatus.CANCELLED
+            order by e.startsAt
+            """)
+    List<Registration> findActiveByEmail(String email, Instant now);
 
     long countByEventIdAndStatusAndIdLessThan(Long eventId, RegistrationStatus status, Long id);
 

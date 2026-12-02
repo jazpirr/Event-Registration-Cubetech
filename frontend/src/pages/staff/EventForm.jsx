@@ -72,8 +72,9 @@ export default function EventForm() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: 600, margin: '0 auto' }}>
+    <div className="card medium">
       <h1>{id ? 'Edit event' : 'New event'}</h1>
+      <p className="subtitle">Times are in Cebu time (UTC+8).</p>
       <form onSubmit={submit}>
         {field('title', 'Title', { required: true })}
 
@@ -83,9 +84,9 @@ export default function EventForm() {
 
         {field('venue', 'Venue', { required: true })}
         {field('date', 'Date', { type: 'date', required: true })}
-        <div className="row">
-          <div style={{ flex: 1 }}>{field('startTime', 'Start time', { type: 'time', required: true })}</div>
-          <div style={{ flex: 1 }}>{field('endTime', 'End time', { type: 'time', required: true })}</div>
+        <div className="row" style={{ alignItems: 'flex-start' }}>
+          <div style={{ flex: 1, minWidth: 140 }}>{field('startTime', 'Start time', { type: 'time', required: true })}</div>
+          <div style={{ flex: 1, minWidth: 140 }}>{field('endTime', 'End time', { type: 'time', required: true })}</div>
         </div>
         {field('capacity', 'Capacity', { type: 'number', min: 1, required: true })}
 
@@ -98,9 +99,9 @@ export default function EventForm() {
 
         {message && <div className="alert">{message}</div>}
 
-        <div className="row" style={{ marginTop: 16 }}>
-          <button>Save</button>
-          <button type="button" className="secondary" onClick={() => navigate(-1)}>Back</button>
+        <div className="row" style={{ marginTop: 20 }}>
+          <button>Save event</button>
+          <button type="button" className="secondary" onClick={() => navigate(-1)}>Cancel</button>
         </div>
       </form>
     </div>

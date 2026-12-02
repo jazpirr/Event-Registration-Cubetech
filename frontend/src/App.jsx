@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { getStaff, getToken, logout } from './api.js'
 import EventList from './pages/EventList.jsx'
 import EventDetails from './pages/EventDetails.jsx'
@@ -25,20 +25,25 @@ function Header() {
 
   return (
     <header>
-      <Link to="/" className="brand">Cebu Events</Link>
-      <nav>
-        <Link to="/">Events</Link>
-        <Link to="/ticket">Find my ticket</Link>
-        {staff ? (
-          <>
-            <Link to="/staff">Dashboard</Link>
-            <Link to="/staff/check-in">Check-in</Link>
-            <a href="#" onClick={handleLogout}>Log out</a>
-          </>
-        ) : (
-          <Link to="/staff/login">Staff</Link>
-        )}
-      </nav>
+      <div className="header-inner">
+        <Link to="/" className="brand">
+          <span className="brand-mark">CE</span>
+          Cebu Events
+        </Link>
+        <nav>
+          <NavLink to="/" end>Events</NavLink>
+          <NavLink to="/ticket">Find my ticket</NavLink>
+          {staff ? (
+            <>
+              <NavLink to="/staff" end>Dashboard</NavLink>
+              <NavLink to="/staff/check-in">Check-in</NavLink>
+              <a href="#" onClick={handleLogout}>Log out</a>
+            </>
+          ) : (
+            <NavLink to="/staff/login">Staff</NavLink>
+          )}
+        </nav>
+      </div>
     </header>
   )
 }
@@ -58,7 +63,7 @@ export default function App() {
           <Route path="/staff/events/:id/edit" element={<RequireStaff><EventForm /></RequireStaff>} />
           <Route path="/staff/events/:id" element={<RequireStaff><Attendees /></RequireStaff>} />
           <Route path="/staff/check-in" element={<RequireStaff><CheckIn /></RequireStaff>} />
-          <Route path="*" element={<p>Page not found.</p>} />
+          <Route path="*" element={<div className="card empty">Page not found.</div>} />
         </Routes>
       </main>
     </>

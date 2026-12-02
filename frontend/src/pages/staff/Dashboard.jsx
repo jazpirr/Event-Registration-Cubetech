@@ -38,7 +38,7 @@ export default function Dashboard() {
       </div>
 
       <div className="table-wrap">
-        <table>
+        <table className="card-table">
           <thead>
             <tr>
               <th>Event</th>
@@ -58,15 +58,15 @@ export default function Dashboard() {
             )}
             {events.map((e) => (
               <tr key={e.id}>
-                <td><Link to={`/staff/events/${e.id}`}><strong>{e.title}</strong></Link></td>
-                <td>{e.dateLabel}<div className="muted">{e.timeLabel}</div></td>
-                <td><StatusBadge status={e.status} /></td>
-                <td>{e.capacity}</td>
-                <td>{e.registered}</td>
-                <td>{e.checkedIn}</td>
-                <td>{e.waitlisted}</td>
-                <td>{e.cancelled}</td>
-                <td>{e.noShows ?? '—'}</td>
+                <td className="cell-title"><Link to={`/staff/events/${e.id}`}><strong>{e.title}</strong></Link></td>
+                <td data-label="Date"><span>{e.dateLabel}<div className="muted">{e.timeLabel}</div></span></td>
+                <td data-label="Status"><StatusBadge status={e.status} /></td>
+                <td data-label="Capacity">{e.capacity}</td>
+                <td data-label="Confirmed">{e.registered}</td>
+                <td data-label="Checked in">{e.checkedIn}</td>
+                <td data-label="Waitlisted">{e.waitlisted}</td>
+                <td data-label="Cancelled">{e.cancelled}</td>
+                <td data-label="No-shows">{e.noShows ?? '—'}</td>
               </tr>
             ))}
           </tbody>

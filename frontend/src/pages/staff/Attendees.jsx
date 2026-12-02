@@ -93,7 +93,7 @@ export default function Attendees() {
       </div>
 
       <div className="table-wrap">
-        <table>
+        <table className="card-table">
           <thead>
             <tr>
               <th>Name</th>
@@ -111,19 +111,21 @@ export default function Attendees() {
             )}
             {rows.map((row) => (
               <tr key={row.id}>
-                <td><strong>{row.fullName}</strong></td>
-                <td>{row.email}</td>
-                <td>{row.mobile}</td>
-                <td className="mono">{row.ticketCode}</td>
-                <td>{row.registeredAt}</td>
-                <td>
-                  <StatusBadge status={row.status} />
-                  {row.checkedInAt && <div className="muted">{row.checkedInAt} by {row.checkedInBy}</div>}
-                  {row.checkInUndoneAt && (
-                    <div className="muted">Undo: {row.checkInUndoneAt} by {row.checkInUndoneBy}</div>
-                  )}
+                <td className="cell-title"><strong>{row.fullName}</strong></td>
+                <td data-label="Email">{row.email}</td>
+                <td data-label="Mobile">{row.mobile}</td>
+                <td data-label="Ticket" className="mono">{row.ticketCode}</td>
+                <td data-label="Registered">{row.registeredAt}</td>
+                <td data-label="Status">
+                  <span>
+                    <StatusBadge status={row.status} />
+                    {row.checkedInAt && <div className="muted">{row.checkedInAt} by {row.checkedInBy}</div>}
+                    {row.checkInUndoneAt && (
+                      <div className="muted">Undo: {row.checkInUndoneAt} by {row.checkInUndoneBy}</div>
+                    )}
+                  </span>
                 </td>
-                <td>
+                <td className="cell-actions">
                   {(row.status === 'CONFIRMED' || row.status === 'WAITLISTED') && (
                     <button className="small danger" onClick={() => cancel(row)}>Cancel</button>
                   )}

@@ -1224,6 +1224,26 @@ td .muted {
   background: var(--green);
 }
 
+.menu-button {
+  display: none;
+  padding: 8px 14px;
+  font-size: 0.75rem;
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.menu-button:hover {
+  background: transparent;
+  border-color: var(--text);
+}
+
+@keyframes sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 @media (max-width: 640px) {
   main {
     padding-top: 22px;
@@ -1234,7 +1254,166 @@ td .muted {
   }
 
   .hero {
-    min-height: 80vh;
+    min-height: 0;
+    padding: 64px 20px 72px;
+  }
+
+  .hero .eyebrow {
+    margin-bottom: 20px;
+  }
+
+  .hero-dates {
+    margin: 28px 0;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .hero-actions .button {
+    width: 100%;
+  }
+
+  .booking {
+    order: -1;
+  }
+
+  .details-grid {
+    gap: 14px;
+  }
+
+  .ticket-actions {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .page-head .row,
+  .toolbar .row {
+    width: 100%;
+  }
+
+  .page-head .row > .button,
+  .page-head .row > button,
+  .toolbar .row > button {
+    flex: 1;
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stat {
+    padding: 14px 16px;
+  }
+
+  .stat strong {
+    font-size: 1.5rem;
+  }
+
+  .table-wrap {
+    border: none;
+    overflow: visible;
+  }
+
+  .card-table thead {
+    display: none;
+  }
+
+  .card-table,
+  .card-table tbody,
+  .card-table tr,
+  .card-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .card-table tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .card-table tbody tr:hover {
+    background: var(--surface);
+  }
+
+  .card-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 6px 0;
+    border: none;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .card-table td::before {
+    content: attr(data-label);
+    flex: none;
+    text-align: left;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding-top: 3px;
+  }
+
+  .card-table td.cell-title {
+    display: block;
+    text-align: left;
+    font-size: 1.05rem;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-table td.cell-title::before,
+  .card-table td.cell-actions::before,
+  .card-table td[colspan]::before {
+    content: none;
+  }
+
+  .card-table td.cell-actions {
+    justify-content: flex-end;
+    padding-top: 10px;
+  }
+
+  .card-table td.cell-actions:empty {
+    display: none;
+  }
+
+  .card-table td > span {
+    text-align: right;
+  }
+
+  .modal-backdrop {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .modal {
+    max-width: none;
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+    animation: sheet 0.22s ease-out;
+  }
+
+  .modal-foot {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .modal-foot button {
+    flex: 1;
   }
 
   .event-row {
@@ -1259,11 +1438,47 @@ td .muted {
   }
 
   .header-inner {
-    justify-content: center;
+    padding: 12px 20px;
+    flex-wrap: nowrap;
+  }
+
+  nav {
+    gap: 0;
   }
 
   nav a {
-    padding: 8px;
+    padding: 8px 7px;
+    font-size: 0.74rem;
+  }
+
+  .menu-button {
+    display: inline-flex;
+  }
+
+  .header-inner:has(.staff-nav) {
+    flex-wrap: wrap;
+  }
+
+  nav.staff-nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    padding-top: 8px;
+  }
+
+  nav.staff-nav.open {
+    display: flex;
+  }
+
+  nav.staff-nav a {
+    padding: 14px 4px;
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  nav.staff-nav a.active {
+    box-shadow: none;
+    color: var(--accent);
   }
 
   .date-block .day {

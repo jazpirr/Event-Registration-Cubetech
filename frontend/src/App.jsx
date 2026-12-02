@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { getStaff, getToken, logout } from './api.js'
 import { ToastProvider } from './ui.jsx'
@@ -20,9 +20,11 @@ function Header() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const staff = getStaff()
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    setOpen(false)
   }, [pathname])
 
   function handleLogout(e) {
@@ -38,7 +40,12 @@ function Header() {
           <span>Cebu</span>
           <span>Events</span>
         </Link>
-        <nav>
+        {staff && (
+          <button className="menu-button" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? 'Close' : 'Menu'}
+          </button>
+        )}
+        <nav className={staff ? (open ? 'staff-nav open' : 'staff-nav') : ''}>
           <NavLink to="/events">Events</NavLink>
           <NavLink to="/ticket">My ticket</NavLink>
           {staff ? (

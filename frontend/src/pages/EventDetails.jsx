@@ -161,7 +161,7 @@ export default function EventDetails() {
           </ul>
         </div>
 
-        <div className="card sticky">
+        <div className="card sticky booking">
           <div className="price">Free</div>
           <Spots event={event} />
           {event.registrationOpen && !event.full && (

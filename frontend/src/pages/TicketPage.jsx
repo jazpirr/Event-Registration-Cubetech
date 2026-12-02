@@ -127,7 +127,7 @@ export default function TicketPage() {
         <p className="muted small" style={{ textAlign: 'center' }}>
           Save your ticket code. You can also screenshot this page.
         </p>
-        <div className="row" style={{ justifyContent: 'center' }}>
+        <div className="row ticket-actions">
           <button className="secondary" onClick={() => window.print()}>Print</button>
           {canCancel && <button className="danger" onClick={() => setModal('cancel')}>Cancel registration</button>}
           <button className="secondary" onClick={() => { setTicket(null); setError('') }}>Find another ticket</button>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import { api } from '../api.js'
-import { StatusBadge } from '../ui.jsx'
+import { ConfirmModal, Modal, StatusBadge, TicketIcon, useToast } from '../ui.jsx'
 
 function Ticket({ ticket }) {
   const hasQr = ticket.status === 'CONFIRMED' || ticket.status === 'CHECKED_IN'
@@ -10,8 +10,7 @@ function Ticket({ ticket }) {
     <div className="ticket">
       <div className="ticket-top">
         <h2>{ticket.eventTitle}</h2>
-        <div>{ticket.dateLabel}</div>
-        <div>{ticket.timeLabel}</div>
+        <div>{ticket.dateLabel} · {ticket.timeLabel}</div>
         <div>{ticket.venue}</div>
       </div>
       <div className="ticket-body">
@@ -39,7 +38,7 @@ function Ticket({ ticket }) {
   )
 }
 
-function ForgotCode() {
+function ForgotCodeModal({ onClose }) {
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -61,42 +60,41 @@ function ForgotCode() {
   }
 
   return (
-    <div className="card narrow">
-      <h2>Forgot your ticket code?</h2>
-      <p className="subtitle">Enter the email you registered with and we'll send your tickets to your inbox.</p>
+    <Modal title="Forgot your ticket code?" onClose={onClose}>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Enter the email you registered with and we'll send all your upcoming tickets to your inbox.
+      </p>
       <form onSubmit={submit}>
         <label htmlFor="forgot-email">Email</label>
-        <input id="forgot-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input id="forgot-email" type="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} required />
         {message && <div className="alert success">{message}</div>}
         {error && <div className="alert">{error}</div>}
-        <button className="secondary block" style={{ marginTop: 18 }} disabled={sending}>
+        <button className="block" style={{ marginTop: 20 }} disabled={sending}>
           {sending ? 'Sending...' : 'Email me my tickets'}
         </button>
       </form>
-    </div>
+    </Modal>
   )
 }
 
 export default function TicketPage() {
   const location = useLocation()
   const [params] = useSearchParams()
+  const toast = useToast()
   const justRegistered = Boolean(location.state?.ticket)
   const [ticket, setTicket] = useState(location.state?.ticket || null)
   const [contact, setContact] = useState(location.state?.contact || params.get('contact') || '')
   const [code, setCode] = useState(params.get('code') || '')
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState(
-    justRegistered ? `We also emailed this ticket to ${location.state.contact}.` : ''
-  )
+  const [modal, setModal] = useState(null)
 
   async function lookup(ticketCode, contactValue) {
     setError('')
-    setNotice('')
     try {
       setTicket(await api.post('/api/tickets/lookup', { ticketCode: ticketCode.trim(), contact: contactValue.trim() }))
     } catch {
       setTicket(null)
-      setError('Ticket not found.')
+      setError('Ticket not found. Check the code and the email or mobile number you used.')
     }
   }
 
@@ -112,38 +110,47 @@ export default function TicketPage() {
   }
 
   async function cancel() {
-    if (!window.confirm('Cancel this registration? This cannot be undone.')) return
     try {
       setTicket(await api.post('/api/tickets/cancel', { ticketCode: ticket.ticketCode, contact }))
-      setNotice('Your registration was cancelled.')
+      toast('Your registration was cancelled.')
     } catch (e) {
-      setError(e.message)
+      toast(e.message, 'error')
     }
+    setModal(null)
   }
 
   if (ticket) {
     const canCancel = ticket.status === 'CONFIRMED' || ticket.status === 'WAITLISTED'
     return (
       <div className="narrow">
-        {notice && <div className="alert success">{notice}</div>}
-        {error && <div className="alert">{error}</div>}
         <Ticket ticket={ticket} />
-        <p className="muted" style={{ textAlign: 'center' }}>
-          Save your ticket code. If you lose it, use "Forgot your ticket code?" on the Find my ticket page.
+        <p className="muted small" style={{ textAlign: 'center' }}>
+          Save your ticket code. You can also screenshot this page.
         </p>
         <div className="row" style={{ justifyContent: 'center' }}>
-          {canCancel && <button className="danger" onClick={cancel}>Cancel registration</button>}
-          <button className="secondary" onClick={() => { setTicket(null); setNotice(''); setError('') }}>
-            Find another ticket
-          </button>
+          <button className="secondary" onClick={() => window.print()}>Print</button>
+          {canCancel && <button className="danger" onClick={() => setModal('cancel')}>Cancel registration</button>}
+          <button className="secondary" onClick={() => { setTicket(null); setError('') }}>Find another ticket</button>
         </div>
+
+        {modal === 'cancel' && (
+          <ConfirmModal
+            title="Cancel registration?"
+            message={`Your spot for ${ticket.eventTitle} will be released. This cannot be undone.`}
+            confirmLabel="Yes, cancel it"
+            danger
+            onConfirm={cancel}
+            onClose={() => setModal(null)}
+          />
+        )}
       </div>
     )
   }
 
   return (
-    <>
-      <div className="card narrow">
+    <div className="narrow">
+      <div className="card">
+        <div className="card-icon"><TicketIcon /></div>
         <h1>Find my ticket</h1>
         <p className="subtitle">Enter your ticket code and the email or mobile number you registered with.</p>
         <form onSubmit={find}>
@@ -153,10 +160,13 @@ export default function TicketPage() {
           <label htmlFor="contact">Email or mobile number</label>
           <input id="contact" value={contact} onChange={(e) => setContact(e.target.value)} required />
           {error && <div className="alert">{error}</div>}
-          <button className="block" style={{ marginTop: 18 }}>Find ticket</button>
+          <button className="block" style={{ marginTop: 20 }}>Find ticket</button>
         </form>
+        <div className="divider"><span>or</span></div>
+        <button className="secondary block" onClick={() => setModal('forgot')}>I forgot my ticket code</button>
       </div>
-      <ForgotCode />
-    </>
+
+      {modal === 'forgot' && <ForgotCodeModal onClose={() => setModal(null)} />}
+    </div>
   )
 }

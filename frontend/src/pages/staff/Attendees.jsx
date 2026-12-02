@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, downloadCsv } from '../../api.js'
-import { StatusBadge } from '../../ui.jsx'
+import { ConfirmModal, StatusBadge, useToast } from '../../ui.jsx'
 
 export default function Attendees() {
   const { id } = useParams()
+  const toast = useToast()
   const [event, setEvent] = useState(null)
   const [rows, setRows] = useState([])
   const [search, setSearch] = useState('')
-  const [message, setMessage] = useState(null)
+  const [confirm, setConfirm] = useState(null)
 
   function load() {
     api.get(`/api/staff/events/${id}`).then(setEvent)
@@ -18,35 +19,49 @@ export default function Attendees() {
   useEffect(load, [id, search])
 
   async function run(action, successText) {
-    setMessage(null)
     try {
       await action()
-      setMessage({ type: 'success', text: successText })
+      toast(successText)
       load()
     } catch (e) {
-      setMessage({ type: 'error', text: e.message })
+      toast(e.message, 'error')
     }
+    setConfirm(null)
   }
 
   function cancel(row) {
-    if (!window.confirm(`Cancel the registration of ${row.fullName}?`)) return
-    run(() => api.post(`/api/staff/registrations/${row.id}/cancel`), `${row.fullName}'s registration was cancelled.`)
+    setConfirm({
+      title: 'Cancel registration?',
+      message: `${row.fullName}'s registration will be cancelled and their spot released.`,
+      confirmLabel: 'Cancel registration',
+      danger: true,
+      action: () => run(() => api.post(`/api/staff/registrations/${row.id}/cancel`), `${row.fullName}'s registration was cancelled.`),
+    })
   }
 
   function undo(row) {
-    if (!window.confirm(`Undo the check-in of ${row.fullName}?`)) return
-    run(() => api.post(`/api/staff/registrations/${row.id}/undo-check-in`), `Check-in undone for ${row.fullName}.`)
+    setConfirm({
+      title: 'Undo check-in?',
+      message: `${row.fullName} will go back to Confirmed and can be checked in again.`,
+      confirmLabel: 'Undo check-in',
+      action: () => run(() => api.post(`/api/staff/registrations/${row.id}/undo-check-in`), `Check-in undone for ${row.fullName}.`),
+    })
   }
 
   function promote() {
-    run(() => api.post(`/api/staff/events/${id}/waitlist/promote`), 'The first person on the waitlist is now confirmed.')
+    setConfirm({
+      title: 'Promote from waitlist?',
+      message: 'The first person on the waitlist will be confirmed and emailed their ticket.',
+      confirmLabel: 'Promote',
+      action: () => run(() => api.post(`/api/staff/events/${id}/waitlist/promote`), 'The first person on the waitlist is now confirmed.'),
+    })
   }
 
   if (!event) return <p className="muted">Loading...</p>
 
   return (
     <>
-      <p><Link to="/staff">← Dashboard</Link></p>
+      <Link to="/staff" className="back"><span className="back-arrow">←</span>Dashboard</Link>
       <div className="page-head">
         <div>
           <div className="row">
@@ -55,26 +70,27 @@ export default function Attendees() {
           </div>
           <p className="subtitle">{event.dateLabel} · {event.timeLabel} · {event.venue}</p>
         </div>
+        <div className="row">
+          <Link to={`/staff/events/${id}/edit`} className="button secondary">Edit event</Link>
+          <Link to={`/staff/check-in?event=${id}`} className="button">Open check-in</Link>
+        </div>
       </div>
 
       <div className="stats">
-        <div className="stat"><strong>{event.registered} / {event.capacity}</strong>registered / capacity</div>
-        <div className="stat"><strong>{event.checkedIn} / {event.registered}</strong>checked in / registered</div>
-        <div className="stat"><strong>{event.waitlisted}</strong>on waitlist</div>
-        <div className="stat"><strong>{event.cancelled}</strong>cancelled</div>
+        <div className="stat"><span>Registered / capacity</span><strong>{event.registered} / {event.capacity}</strong></div>
+        <div className="stat"><span>Checked in</span><strong>{event.checkedIn} / {event.registered}</strong></div>
+        <div className="stat"><span>On waitlist</span><strong>{event.waitlisted}</strong></div>
+        <div className="stat"><span>Cancelled</span><strong>{event.cancelled}</strong></div>
       </div>
 
       <div className="toolbar">
-        <Link to={`/staff/check-in?event=${id}`} className="button">Open check-in</Link>
-        <Link to={`/staff/events/${id}/edit`} className="button secondary">Edit event</Link>
-        <button className="secondary" onClick={() => run(() => downloadCsv(id), 'CSV downloaded.')}>Export CSV</button>
-        <button className="secondary" disabled={event.waitlisted === 0} onClick={promote}>Promote next from waitlist</button>
+        <input className="search" placeholder="Search by name or ticket code" value={search}
+          onChange={(e) => setSearch(e.target.value)} />
+        <div className="row">
+          <button className="secondary" onClick={() => run(() => downloadCsv(id), 'CSV downloaded.')}>Export CSV</button>
+          <button className="secondary" disabled={event.waitlisted === 0} onClick={promote}>Promote next from waitlist</button>
+        </div>
       </div>
-
-      {message && <div className={message.type === 'success' ? 'alert success' : 'alert'}>{message.text}</div>}
-
-      <input placeholder="Search by name or ticket code" value={search}
-        onChange={(e) => setSearch(e.target.value)} style={{ marginBottom: 16 }} />
 
       <div className="table-wrap">
         <table>
@@ -120,6 +136,17 @@ export default function Attendees() {
           </tbody>
         </table>
       </div>
+
+      {confirm && (
+        <ConfirmModal
+          title={confirm.title}
+          message={confirm.message}
+          confirmLabel={confirm.confirmLabel}
+          danger={confirm.danger}
+          onConfirm={confirm.action}
+          onClose={() => setConfirm(null)}
+        />
+      )}
     </>
   )
 }

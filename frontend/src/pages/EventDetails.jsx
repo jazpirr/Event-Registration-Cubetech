@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api.js'
+import { Spots } from '../ui.jsx'
 
 const emptyForm = { fullName: '', email: '', mobile: '' }
 
@@ -59,64 +60,75 @@ export default function EventDetails() {
   }
 
   if (loadError) return <div className="alert">{loadError}</div>
-  if (!event) return <p>Loading...</p>
+  if (!event) return <p className="muted">Loading...</p>
 
   const canRegister = event.registrationOpen && !event.full
   const canWaitlist = event.registrationOpen && event.full
 
   return (
     <>
-      <div className="card">
-        <div className="row spread">
-          <h1 style={{ margin: 0 }}>{event.title}</h1>
-          {event.ended && <span className="badge ended">Ended</span>}
-          {!event.ended && event.full && <span className="badge full">Full</span>}
-        </div>
-        <p>
-          <strong>{event.dateLabel}</strong><br />
-          {event.timeLabel}<br />
-          {event.venue}
-        </p>
-        <p>{event.description}</p>
-        <p><strong>{event.spotsLeft} of {event.capacity} spots left</strong></p>
-      </div>
-
-      {event.registrationOpen && (
+      <p><Link to="/">← All events</Link></p>
+      <div className="details-grid">
         <div className="card">
-          <h2>{event.full ? 'Join the waitlist' : 'Register'}</h2>
-          {event.full && <p className="muted">This event is full. Join the waitlist and we will confirm you if a spot opens.</p>}
-
-          <label htmlFor="fullName">Full name</label>
-          <input id="fullName" value={form.fullName} className={errors.fullName ? 'invalid' : ''}
-            onChange={(e) => update('fullName', e.target.value)} />
-          {errors.fullName && <div className="field-error">{errors.fullName}</div>}
-
-          <label htmlFor="email">Email</label>
-          <input id="email" type="email" value={form.email} className={errors.email ? 'invalid' : ''}
-            onChange={(e) => update('email', e.target.value)} />
-          {errors.email && <div className="field-error">{errors.email}</div>}
-
-          <label htmlFor="mobile">Mobile number</label>
-          <input id="mobile" inputMode="numeric" placeholder="09171234567" value={form.mobile}
-            className={errors.mobile ? 'invalid' : ''} onChange={(e) => update('mobile', e.target.value)} />
-          {errors.mobile && <div className="field-error">{errors.mobile}</div>}
-
-          {message && <div className="alert">{message}</div>}
-
-          <div className="row" style={{ marginTop: 16 }}>
-            <button disabled={!canRegister || saving} onClick={() => submit(false)}>
-              {event.full ? 'Full' : 'Register'}
-            </button>
-            {canWaitlist && (
-              <button className="secondary" disabled={saving} onClick={() => submit(true)}>Join waitlist</button>
-            )}
+          <div className="row spread">
+            <h1>{event.title}</h1>
+            {event.ended && <span className="badge red">Ended</span>}
+            {!event.ended && event.full && <span className="badge red">Full</span>}
           </div>
+          <ul className="info-list">
+            <li><span className="label">Date</span><span>{event.dateLabel}</span></li>
+            <li><span className="label">Time</span><span>{event.timeLabel}</span></li>
+            <li><span className="label">Venue</span><span>{event.venue}</span></li>
+          </ul>
+          {event.description && <p>{event.description}</p>}
+          <Spots event={event} />
         </div>
-      )}
 
-      {!event.registrationOpen && !event.ended && (
-        <div className="alert">Registration for this event is closed.</div>
-      )}
+        {event.registrationOpen && (
+          <div className="card">
+            <h2>{event.full ? 'Join the waitlist' : 'Register'}</h2>
+            <p className="muted" style={{ marginTop: 0 }}>
+              {event.full
+                ? 'This event is full. Join the waitlist and staff can confirm you when a spot opens.'
+                : 'Free entry. You will get a QR ticket right away.'}
+            </p>
+
+            <label htmlFor="fullName">Full name</label>
+            <input id="fullName" autoComplete="name" value={form.fullName} className={errors.fullName ? 'invalid' : ''}
+              onChange={(e) => update('fullName', e.target.value)} />
+            {errors.fullName && <div className="field-error">{errors.fullName}</div>}
+
+            <label htmlFor="email">Email</label>
+            <input id="email" type="email" autoComplete="email" value={form.email} className={errors.email ? 'invalid' : ''}
+              onChange={(e) => update('email', e.target.value)} />
+            {errors.email && <div className="field-error">{errors.email}</div>}
+
+            <label htmlFor="mobile">Mobile number</label>
+            <input id="mobile" inputMode="numeric" autoComplete="tel" placeholder="09171234567" value={form.mobile}
+              className={errors.mobile ? 'invalid' : ''} onChange={(e) => update('mobile', e.target.value)} />
+            {errors.mobile && <div className="field-error">{errors.mobile}</div>}
+
+            {message && <div className="alert">{message}</div>}
+
+            <div className="row" style={{ marginTop: 18 }}>
+              <button className="block" disabled={!canRegister || saving} onClick={() => submit(false)}>
+                {event.full ? 'Full' : saving ? 'Registering...' : 'Register'}
+              </button>
+              {canWaitlist && (
+                <button className="secondary block" disabled={saving} onClick={() => submit(true)}>
+                  Join waitlist
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {!event.registrationOpen && (
+          <div className="card empty">
+            {event.ended ? 'This event has ended.' : 'Registration for this event is closed.'}
+          </div>
+        )}
+      </div>
     </>
   )
 }

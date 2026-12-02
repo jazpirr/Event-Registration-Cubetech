@@ -3,18 +3,16 @@ import { useSearchParams } from 'react-router-dom'
 import { api } from '../../api.js'
 
 const results = {
-  CHECKED_IN: { color: 'green', title: 'Checked in' },
-  ALREADY_CHECKED_IN: { color: 'yellow', title: 'Already checked in' },
-  INVALID: { color: 'red', title: 'Invalid ticket' },
-  WAITLISTED: { color: 'red', title: 'On waitlist — not confirmed' },
-  CANCELLED: { color: 'red', title: 'Cancelled' },
-  NOT_EVENT_DAY: { color: 'red', title: 'Not the event day' },
+  CHECKED_IN: { color: 'green', icon: '✓', title: 'Checked in' },
+  ALREADY_CHECKED_IN: { color: 'yellow', icon: '!', title: 'Already checked in' },
+  INVALID: { color: 'red', icon: '✕', title: 'Invalid ticket' },
+  WAITLISTED: { color: 'red', icon: '✕', title: 'On waitlist — not confirmed' },
+  CANCELLED: { color: 'red', icon: '✕', title: 'Cancelled' },
+  NOT_EVENT_DAY: { color: 'red', icon: '✕', title: 'Not the event day' },
 }
 
 function detail(result) {
   switch (result.result) {
-    case 'CHECKED_IN':
-      return result.attendeeName
     case 'ALREADY_CHECKED_IN':
       return `${result.attendeeName} was first checked in at ${result.checkedInAt}`
     case 'INVALID':
@@ -64,39 +62,52 @@ export default function CheckIn() {
   }
 
   const shown = result && results[result.result]
+  const percent = counter && counter.registered > 0 ? Math.round((counter.checkedIn / counter.registered) * 100) : 0
 
   return (
-    <div style={{ maxWidth: 520, margin: '0 auto' }}>
+    <div className="medium">
       <h1>Check-in</h1>
+      <p className="subtitle">Choose the event, then type or scan a ticket code.</p>
 
-      <label htmlFor="event">Event</label>
-      <select id="event" value={eventId} onChange={(e) => setParams(e.target.value ? { event: e.target.value } : {})}>
-        <option value="">Choose an event</option>
-        {events.map((e) => (
-          <option key={e.id} value={e.id}>{e.title} — {e.dateLabel}</option>
-        ))}
-      </select>
+      <div className="card" style={{ marginTop: 16 }}>
+        <label htmlFor="event" style={{ marginTop: 0 }}>Event</label>
+        <select id="event" value={eventId} onChange={(e) => setParams(e.target.value ? { event: e.target.value } : {})}>
+          <option value="">Choose an event</option>
+          {events.map((e) => (
+            <option key={e.id} value={e.id}>{e.title} — {e.dateLabel}</option>
+          ))}
+        </select>
 
-      {eventId && (
-        <>
-          {counter && <p className="counter">{counter.checkedIn} / {counter.registered} checked in</p>}
+        {eventId && (
+          <>
+            {counter && (
+              <>
+                <div className="counter">
+                  <strong>{counter.checkedIn} / {counter.registered}</strong>
+                  <span className="muted">checked in</span>
+                </div>
+                <div className="progress"><span style={{ width: `${percent}%` }} /></div>
+              </>
+            )}
 
-          <form onSubmit={submit}>
-            <label htmlFor="code">Ticket code</label>
-            <input id="code" ref={inputRef} value={code} autoComplete="off" placeholder="Type or scan the ticket code"
-              onChange={(e) => setCode(e.target.value)} />
-            <button style={{ marginTop: 12, width: '100%' }}>Check in</button>
-          </form>
+            <form onSubmit={submit}>
+              <label htmlFor="code">Ticket code</label>
+              <input id="code" ref={inputRef} className="mono" value={code} autoComplete="off"
+                placeholder="Type or scan the ticket code" onChange={(e) => setCode(e.target.value)} />
+              <button className="block" style={{ marginTop: 12 }}>Check in</button>
+            </form>
+          </>
+        )}
+      </div>
 
-          {error && <div className="alert">{error}</div>}
+      {error && <div className="alert">{error}</div>}
 
-          {shown && (
-            <div className={`result ${shown.color}`} role="status">
-              <h2>{shown.title}</h2>
-              <div>{detail(result)}</div>
-            </div>
-          )}
-        </>
+      {shown && (
+        <div className={`result ${shown.color}`} role="status">
+          <div className="icon">{shown.icon}</div>
+          <h2>{shown.title}</h2>
+          <div>{detail(result)}</div>
+        </div>
       )}
     </div>
   )

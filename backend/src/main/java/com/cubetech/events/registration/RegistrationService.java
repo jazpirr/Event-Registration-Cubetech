@@ -1,12 +1,16 @@
 package com.cubetech.events.registration;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.cubetech.events.auth.StaffUserRepository;
 import com.cubetech.events.common.ApiException;
 import com.cubetech.events.common.Times;
+import com.cubetech.events.email.TicketEmail;
 import com.cubetech.events.event.Event;
 import com.cubetech.events.event.EventCounts;
 import com.cubetech.events.event.EventRepository;
@@ -14,6 +18,7 @@ import com.cubetech.events.event.EventService;
 import com.cubetech.events.event.EventStatus;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,15 +33,19 @@ public class RegistrationService {
     private final EventService eventService;
     private final RegistrationRepository registrations;
     private final StaffUserRepository staffUsers;
+    private final ApplicationEventPublisher emails;
     private final boolean enforceEventDay;
+    private final Map<String, Instant> lastResend = new ConcurrentHashMap<>();
 
     public RegistrationService(EventRepository events, EventService eventService,
                                RegistrationRepository registrations, StaffUserRepository staffUsers,
+                               ApplicationEventPublisher emails,
                                @Value("${app.checkin.enforce-event-day}") boolean enforceEventDay) {
         this.events = events;
         this.eventService = eventService;
         this.registrations = registrations;
         this.staffUsers = staffUsers;
+        this.emails = emails;
         this.enforceEventDay = enforceEventDay;
     }
 
@@ -62,7 +71,32 @@ public class RegistrationService {
         Registration r = new Registration(event, req.fullName().trim(), email, req.mobile(),
                 newTicketCode(event), full ? WAITLISTED : CONFIRMED);
         registrations.save(r);
-        return toTicket(r);
+        TicketView ticket = toTicket(r);
+        if (full) {
+            emails.publishEvent(new TicketEmail(email, "You're on the waitlist for " + event.getTitle(),
+                    "You are on the waitlist. We will email you if a spot opens.", List.of(ticket)));
+        } else {
+            emails.publishEvent(new TicketEmail(email, "Your ticket for " + event.getTitle(),
+                    "Thanks for registering! Here is your ticket.", List.of(ticket)));
+        }
+        return ticket;
+    }
+
+    public void emailMyTickets(String email) {
+        String key = email.trim().toLowerCase(Locale.ROOT);
+        Instant last = lastResend.get(key);
+        if (last != null && last.isAfter(Instant.now().minusSeconds(60))) {
+            return;
+        }
+        lastResend.put(key, Instant.now());
+
+        List<TicketView> tickets = registrations.findActiveByEmail(key, Instant.now()).stream()
+                .map(this::toTicket)
+                .toList();
+        if (!tickets.isEmpty()) {
+            emails.publishEvent(new TicketEmail(email.trim(), "Your Cebu Events tickets",
+                    "Here are your tickets for upcoming events.", tickets));
+        }
     }
 
     public TicketView lookup(TicketLookupRequest req) {
@@ -97,6 +131,9 @@ public class RegistrationService {
         Registration next = registrations.findFirstByEventIdAndStatusOrderByIdAsc(eventId, WAITLISTED)
                 .orElseThrow(() -> ApiException.conflict("WAITLIST_EMPTY", "Nobody is on the waitlist."));
         next.promoteFromWaitlist();
+        emails.publishEvent(new TicketEmail(next.getEmail(), "You're in! Your spot for " + event.getTitle() + " is confirmed",
+                "Good news: a spot opened up and you are now confirmed. Here is your ticket.",
+                List.of(toTicket(next))));
         return AttendeeRow.of(next);
     }
 

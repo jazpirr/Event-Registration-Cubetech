@@ -21,15 +21,18 @@ export default function Login() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: 380, margin: '0 auto' }}>
+    <div className="card narrow" style={{ marginTop: 24 }}>
       <h1>Staff sign in</h1>
+      <p className="subtitle">For organizers and door staff only.</p>
       <form onSubmit={submit}>
         <label htmlFor="username">Username</label>
-        <input id="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+        <input id="username" autoComplete="username" value={username}
+          onChange={(e) => setUsername(e.target.value)} required />
         <label htmlFor="password">Password</label>
-        <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <input id="password" type="password" autoComplete="current-password" value={password}
+          onChange={(e) => setPassword(e.target.value)} required />
         {error && <div className="alert">{error}</div>}
-        <button style={{ marginTop: 16 }}>Sign in</button>
+        <button className="block" style={{ marginTop: 18 }}>Sign in</button>
       </form>
     </div>
   )
